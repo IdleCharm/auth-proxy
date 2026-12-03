@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.git
+.env
+.env.*
+config/*.local.yaml
+config/*.local.yml
+certs
+*.log

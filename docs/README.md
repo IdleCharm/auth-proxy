@@ -5,8 +5,8 @@ This directory contains the architecture, integration, and operational documenta
 ## Documentation Map
 
 - **Design & Architecture Overview** (this document)
-- **Caddy Integration Guide** (`caddy-integration.md`, planned): Caddyfile `forward_auth` snippet, header forwarding, and multi-vhost setup.
-- **Auth0 & MFA Setup Guide** (`auth0-mfa-setup.md`, planned): Configuring an Auth0 Regular Web Application, enabling TOTP/WebAuthn factors, Guardian policies vs. Post-Login Actions, and callback/logout URLs.
+- **[Caddy Integration Guide](caddy-integration.md)**: Caddyfile `forward_auth` snippet, header forwarding, and multi-vhost setup.
+- **[Auth0 & MFA Setup Guide](auth0-mfa-setup.md)**: Configuring an Auth0 Regular Web Application, enabling TOTP/WebAuthn factors, Guardian policies vs. Post-Login Actions, and callback/logout URLs.
 
 ---
 
@@ -26,14 +26,14 @@ flowchart LR
 
 ### Separation of Concerns
 
-| Responsibility | Owner |
-| --- | --- |
-| TLS termination, certificates, HTTP/2, HTTP/3 | Edge proxy (Caddy) |
-| WebSocket upgrades, SSE, media streaming | Edge proxy (Caddy) |
-| OAuth2 / OIDC login, PKCE, JWKS token verification | `auth-proxy` |
-| Encrypted session cookie issuance & validation | `auth-proxy` |
-| Per-host ACLs & enforced MFA verification | `auth-proxy` |
-| Trusted identity header emission (`X-Auth-*`) | `auth-proxy` -> copied by Caddy |
+| Responsibility                                     | Owner                           |
+| -------------------------------------------------- | ------------------------------- |
+| TLS termination, certificates, HTTP/2, HTTP/3      | Edge proxy (Caddy)              |
+| WebSocket upgrades, SSE, media streaming           | Edge proxy (Caddy)              |
+| OAuth2 / OIDC login, PKCE, JWKS token verification | `auth-proxy`                    |
+| Encrypted session cookie issuance & validation     | `auth-proxy`                    |
+| Per-host ACLs & enforced MFA verification          | `auth-proxy`                    |
+| Trusted identity header emission (`X-Auth-*`)      | `auth-proxy` -> copied by Caddy |
 
 ---
 
@@ -42,12 +42,14 @@ flowchart LR
 ### 1. Verification (`GET /verify`)
 
 Caddy forwards incoming request metadata via standard headers:
+
 - `X-Forwarded-Method`
 - `X-Forwarded-Proto`
 - `X-Forwarded-Host`
 - `X-Forwarded-Uri`
 
 `auth-proxy` evaluates the request in order:
+
 1. **Host Policy Lookup**: Match `X-Forwarded-Host` against configured host policies. Unconfigured hosts are denied (`403 Forbidden`).
 2. **Session Validation**: Decrypt and verify the JWE session cookie (`HttpOnly; Secure; SameSite=Lax`).
 3. **MFA Enforcement**: If the host policy sets `requireMfa: true`, verify that the session's `amr` claim contains `"mfa"`.

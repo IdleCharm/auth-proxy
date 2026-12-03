@@ -1,0 +1,38 @@
+# Copy to config/policy.local.yaml (gitignored) and customize for your deployment.
+# Secret values should use ${ENV_VAR} placeholders populated via 1Password:
+#   op run --env-file=.env.local -- pnpm start
+
+providers:
+  auth0-primary:
+    type: auth0
+    issuer: https://your-tenant.us.auth0.com/
+    clientId: ${AUTH0_CLIENT_ID}
+    clientSecret: ${AUTH0_CLIENT_SECRET}
+    scopes:
+      - openid
+      - profile
+      - email
+    groupsClaim: https://example.com/roles
+    allowedAlgs:
+      - RS256
+
+hosts:
+  app.example.com:
+    provider: auth0-primary
+    requireMfa: false
+    allowedDomains:
+      - example.com
+    defaultRole: member
+    roleMappings:
+      admin@example.com: admin
+
+  admin.example.com:
+    provider: auth0-primary
+    requireMfa: true
+    allowedEmails:
+      - admin@example.com
+    defaultRole: admin
+    upstreamAuth:
+      type: header
+      name: Authorization
+      value: ${UPSTREAM_APP_BASIC_AUTH}
