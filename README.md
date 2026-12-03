@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/IdleCharm/auth-proxy/actions/workflows/ci.yml/badge.svg)](https://github.com/IdleCharm/auth-proxy/actions/workflows/ci.yml)
 [![Security Scans](https://github.com/IdleCharm/auth-proxy/actions/workflows/security.yml/badge.svg)](https://github.com/IdleCharm/auth-proxy/actions/workflows/security.yml)
+[![Release](https://github.com/IdleCharm/auth-proxy/actions/workflows/release.yml/badge.svg)](https://github.com/IdleCharm/auth-proxy/releases)
 
 A lightweight, modular TypeScript `forward_auth` gateway designed to pair with reverse proxies like Caddy. It handles OAuth2/OIDC authentication, per-host access control lists (ACLs), and enforced multi-factor authentication (MFA), while delegating TLS termination, HTTP/2, WebSockets, and upstream proxying to your edge proxy.
 
