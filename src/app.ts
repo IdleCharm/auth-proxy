@@ -5,6 +5,7 @@ import type { AuthStateStore } from './auth/state-store.js';
 import type { AppConfig } from './config/schema.js';
 import { createAuthRoutes } from './routes/auth.js';
 import { createHealthRoutes } from './routes/health.js';
+import { createHomeRoutes } from './routes/home.js';
 import { createVerifyRoutes } from './routes/verify.js';
 
 export interface AppDependencies {
@@ -41,6 +42,7 @@ export function createApp(deps: AppDependencies): Hono {
     });
   });
 
+  app.route('/', createHomeRoutes({ sessionManager: deps.sessionManager }));
   app.route('/', createHealthRoutes());
   app.route('/', createVerifyRoutes({ config: deps.config, sessionManager: deps.sessionManager }));
   app.route(

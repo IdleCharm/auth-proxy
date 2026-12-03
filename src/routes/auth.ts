@@ -1,5 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { createAuthTransactionParams } from '../auth/pkce.js';
+import { evaluateHostAccess } from '../auth/policy.js';
 import { validateRedirectUrl } from '../auth/redirect.js';
 import type { ProviderRegistry } from '../auth/registry.js';
 import { extractCookieValue, type SessionManager } from '../auth/session.js';
@@ -32,6 +33,15 @@ export function createAuthRoutes(deps: AuthRouteDeps): Hono {
     const hostPolicy = deps.config.policy.hosts[targetHost];
     if (!hostPolicy) {
       return c.json({ error: 'forbidden', message: 'Host is not configured.' }, 403);
+    }
+
+    if (!forceStepUp) {
+      const rawCookie = extractCookieValue(c.req.header('cookie'), deps.sessionManager.cookieName);
+      const existingSession = rawCookie ? await deps.sessionManager.unseal(rawCookie) : null;
+      const decision = evaluateHostAccess(targetHost, existingSession, deps.config.policy);
+      if (decision.status === 'allow') {
+        return c.redirect(validRd, 302);
+      }
     }
 
     const provider = deps.registry.get(hostPolicy.provider);

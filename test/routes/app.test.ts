@@ -214,6 +214,26 @@ describe('auth-proxy end-to-end forward_auth + OIDC/Auth0 flow', () => {
     expect(appVerify.headers.get('x-auth-email')).toBe('admin@example.com');
     expect(appVerify.headers.get('x-auth-role')).toBe('member');
 
+    // Revisiting /login with a valid session redirects straight back to rd
+    const repeatLogin = await app.request('/login?rd=https%3A%2F%2Fapp.example.com%2Fagain', {
+      headers: { cookie: cookiePair },
+    });
+    expect(repeatLogin.status).toBe(302);
+    expect(repeatLogin.headers.get('location')).toBe('https://app.example.com/again');
+
+    // GET / shows signed-in status when authenticated and signed-out when unauthenticated
+    const homeSignedIn = await app.request('/', {
+      headers: { accept: 'text/html', cookie: cookiePair },
+    });
+    expect(homeSignedIn.status).toBe(200);
+    expect(await homeSignedIn.text()).toContain('admin@example.com');
+
+    const homeSignedOut = await app.request('/', {
+      headers: { accept: 'text/html' },
+    });
+    expect(homeSignedOut.status).toBe(200);
+    expect(await homeSignedOut.text()).toContain('Signed Out');
+
     // 4. Same non-MFA session on admin.example.com triggers /step-up redirect for browser
     const adminVerify = await app.request('/verify', {
       headers: {
