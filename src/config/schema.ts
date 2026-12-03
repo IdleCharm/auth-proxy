@@ -4,7 +4,7 @@ const HOSTNAME_PATTERN =
   /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
 const BaseOidcProviderSchema = z.object({
-  issuer: z.string().url(),
+  issuer: z.url(),
   clientId: z.string().min(1),
   clientSecret: z.string().min(1),
   scopes: z.array(z.string().min(1)).default(['openid', 'profile', 'email']),
@@ -21,7 +21,7 @@ export const Auth0ProviderSchema = BaseOidcProviderSchema.extend({
   type: z.literal('auth0'),
   connection: z.string().min(1).optional(),
   organization: z.string().min(1).optional(),
-  logoutReturnTo: z.string().url().optional(),
+  logoutReturnTo: z.url().optional(),
 });
 
 export const ProviderConfigSchema = z.discriminatedUnion('type', [
@@ -47,11 +47,11 @@ export const UpstreamAuthSchema = z.discriminatedUnion('type', [
 export const HostPolicySchema = z.object({
   provider: z.string().min(1),
   requireMfa: z.boolean().default(false),
-  allowedEmails: z.array(z.string().email()).optional(),
+  allowedEmails: z.array(z.email()).optional(),
   allowedDomains: z.array(z.string().min(1)).optional(),
   allowedRoles: z.array(z.string().min(1)).optional(),
   defaultRole: z.string().min(1).default('user'),
-  roleMappings: z.record(z.string().email(), z.string().min(1)).optional(),
+  roleMappings: z.record(z.email(), z.string().min(1)).optional(),
   connection: z.string().min(1).optional(),
   organization: z.string().min(1).optional(),
   upstreamAuth: UpstreamAuthSchema.optional(),
@@ -66,7 +66,7 @@ export const PolicyFileSchema = z
     const providerIds = new Set(Object.keys(data.providers));
     if (providerIds.size === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['providers'],
         message: 'At least one auth provider must be configured.',
       });
@@ -75,7 +75,7 @@ export const PolicyFileSchema = z
     const hostNames = Object.keys(data.hosts);
     if (hostNames.length === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['hosts'],
         message: 'At least one protected host must be configured.',
       });
@@ -85,7 +85,7 @@ export const PolicyFileSchema = z
       const normalized = host.toLowerCase();
       if (!HOSTNAME_PATTERN.test(normalized)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['hosts', host],
           message: `Invalid hostname "${host}".`,
         });
@@ -93,7 +93,7 @@ export const PolicyFileSchema = z
 
       if (!providerIds.has(policy.provider)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['hosts', host, 'provider'],
           message: `Host "${host}" references unknown provider "${policy.provider}".`,
         });
